@@ -1,0 +1,47 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 7df96b18c230490a9a0a9e2307226338
+      name: Templates/IoT
+  templates:
+    - uuid: a4e19c3b8f2d4b719c0a1234567890ab
+      template: 'ESP8266 AM2301 Environment Sensor'
+      name: 'ESP8266 AM2301 Environment Sensor'
+      description: 'Odbiera temperaturę i wilgotność z czujnika ASAIR AM2301 (DHT21) na ESP8266 przez Zabbix trapper.'
+      groups:
+        - name: Templates/IoT
+      items:
+        - uuid: 3f8a1c2d4e5f4a6b8c9d0e1f2a3b4c5d
+          name: 'AM2301 Temperature'
+          type: TRAP
+          key: am2301.temp
+          history: 30d
+          trends: 365d
+          value_type: FLOAT
+          units: °C
+          description: 'Temperatura z czujnika AM2301 na ESP8266'
+          tags:
+            - tag: component
+              value: environment
+            - tag: sensor
+              value: am2301
+        - uuid: 9b7e6d5c4a3b4f2e8d1c0b9a8f7e6d5c
+          name: 'AM2301 Humidity'
+          type: TRAP
+          key: am2301.humidity
+          history: 30d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          description: 'Wilgotność względna z czujnika AM2301 na ESP8266'
+          tags:
+            - tag: component
+              value: environment
+            - tag: sensor
+              value: am2301
+  triggers:
+    - uuid: 5c4b3a29182746559483726150493827
+      expression: 'nodata(/ESP8266 AM2301 Environment Sensor/am2301.temp,5m)=1'
+      name: 'Brak danych z czujnika AM2301 od 5 minut'
+      priority: WARNING
+      description: 'ESP8266 nie przysłało odczytu temperatury przez ostatnie 5 minut.'
